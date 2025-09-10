@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Mini App Store</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --primary-color: #40a7e3;
+            --secondary-color: #2b95d6;
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --card-bg: #fff;
+            --border-color: #ddd;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        .theme-dark {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+            --card-bg: #2d2d2d;
+            --border-color: #444;
+        }
+
+        .theme-modern {
+            --primary-color: #7c3aed;
+            --secondary-color: #5b21b6;
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        .theme-modern.theme-dark {
+            --bg-color: #0f172a;
+            --text-color: #f1f5f9;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 10px;
+            max-width: 100%;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .user-details {
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--text-color);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .product {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .product-image {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            flex-grow: 1;
+        }
+
+        .product p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            flex-grow: 1;
+        }
+
+        .price {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .buy-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .category-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .cart-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .cart-item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .cart-total {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+        }
+
+        .checkout-btn {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .checkout-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .order-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .order-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .admin-form {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(64, 167, 227, 0.2);
+        }
+
+        .admin-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .edit-btn {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .edit-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .delete-btn {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .delete-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .settings-panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .color-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.active {
+            border-color: var(--text-color);
+            box-shadow: 0 0 0 3px var(--primary-color);
+        }
+
+        .theme-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            background: var(--card-bg);
+            color: var(--text-color);
+            transition: all 0.2s;
+        }
+
+        .theme-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+            opacity: 0.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            font-size: 12px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .admin-product-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .admin-product-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .modern-design {
+            --primary-color: #7c3aed;
+            --secondary-color: #5b21b6;
+            --card-bg: #ffffff;
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        .modern-design.theme-dark {
+            --bg-color: #0f172a;
+            --text-color: #f1f5f9;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .floating-btn {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="modern-design">
+    <div class="notification" id="notification"></div>
+    
+    <div class="container">
+        <header>
+            <h1 id="store-title">Мой магазин</h1>
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">👤</div>
+                <div class="user-details">
+                    <div id="user-name">Загрузка...</div>
+                    <div id="user-id">ID: ...</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('shop')">🛒 Магазин</button>
+            <button class="tab-btn" onclick="showTab('cart')">🛍️ Корзина</button>
+            <button class="tab-btn" onclick="showTab('profile')">👤 Профиль</button>
+            <button class="tab-btn" onclick="showTab('admin')">⚙️ Админка</button>
+            <button class="tab-btn" onclick="showTab('settings')">🎨 Настройки</button>
+        </div>
+
+        <!-- Магазин -->
+        <div id="shop" class="tab-content active">
+            <div class="categories" id="category-filter">
+                <button class="category-btn active" data-category="all">Все</button>
+                <!-- Категории будут загружены динамически -->
+            </div>
+            <div class="products-grid" id="products-list">
+                <!-- Товары будут загружены здесь -->
+            </div>
+        </div>
+
+        <!-- Корзина -->
+        <div id="cart" class="tab-content">
+            <div id="cart-items">
+                <!-- Т товары в корзине будут загружены здесь -->
+            </div>
+            <div id="cart-total" class="cart-total">
+                <div>Итого: <span id="total-price">0</span> руб.</div>
+                <button class="checkout-btn floating-btn" onclick="checkout()">Оформить заказ</button>
+            </div>
+        </div>
+
+        <!-- Профиль -->
+        <div id="profile" class="tab-content">
+            <h2>История заказов</h2>
+            <div id="order-history">
+                <!-- История заказов будет загружена здесь -->
+            </div>
+        </div>
+
+        <!-- Админка -->
+        <div id="admin" class="tab-content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="products-count">0</div>
+                    <div>Товаров</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="orders-count">0</div>
+                    <div>Заказов</div>
+                </div>
+            </div>
+
+            <div class="admin-form">
+                <h3>Добавить товар</h3>
+                <div class="form-group">
+                    <label for="product-name">Название товара</label>
+                    <input type="text" id="product-name" placeholder="Введите название">
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Цена (руб.)</label>
+                    <input type="number" id="product-price" placeholder="Введите цену">
+                </div>
+                <div class="form-group">
+                    <label for="product-desc">Описание</label>
+                    <textarea id="product-desc" placeholder="Введите описание"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="product-image">Ссылка на изображение</label>
+                    <input type="text" id="product-image" placeholder="Введите URL изображения">
+                </div>
+                <div class="form-group">
+                    <label for="product-category">Категория</label>
+                    <input type="text" id="product-category" placeholder="Введите категорию" list="categories-list">
+                    <datalist id="categories-list">
+                        <!-- Категории будут добавлены динамически -->
+                    </datalist>
+                </div>
+                <button class="buy-btn floating-btn" onclick="addProduct()">Добавить товар</button>
+            </div>
+
+            <h3>Управление товарами</h3>
+            <div id="admin-products">
+                <!-- Товары для администрирования будут загружены здесь -->
+            </div>
+
+            <h3>Заказы</h3>
+            <div id="admin-orders">
+                <!-- Заказы для администрирования будут загружены здесь -->
+            </div>
+        </div>
+
+        <!-- Настройки -->
+        <div id="settings" class="tab-content">
+            <div class="settings-panel">
+                <h3>Настройки магазина</h3>
+                <div class="form-group">
+                    <label for="store-name">Название магазина</label>
+                    <input type="text" id="store-name" placeholder="Введите название магазина">
+                </div>
+                <div class="form-group">
+                    <label for="contact-info">Контактная информация</label>
+                    <input type="text" id="contact-info" placeholder="Телеграм для связи">
+                </div>
+                
+                <h3>Цветовая схема</h3>
+                <div class="color-options">
+                    <div class="color-btn active" style="background: #40a7e3;" onclick="changeColorScheme('#40a7e3', '#2b95d6')"></div>
+                    <div class="color-btn" style="background: #4caf50;" onclick="changeColorScheme('#4caf50', '#388e3c')"></div>
+                    <div class="color-btn" style="background: #ff9800;" onclick="changeColorScheme('#ff9800', '#f57c00')"></div>
+                    <div class="color-btn" style="background: #9c27b0;" onclick="changeColorScheme('#9c27b0', '#7b1fa2')"></div>
+                    <div class="color-btn" style="background: #7c3aed;" onclick="changeColorScheme('#7c3aed', '#5b21b6')"></div>
+                </div>
+                
+                <h3>Тема оформления</h3>
+                <div class="theme-options">
+                    <button class="theme-btn active" onclick="changeTheme('default')">Светлая</button>
+                    <button class="theme-btn" onclick="changeTheme('dark')">Темная</button>
+                    <button class="theme-btn" onclick="changeTheme('modern')">Современная</button>
+                </div>
+                
+                <button class="buy-btn floating-btn" onclick="saveSettings()">Сохранить настройки</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        let user = null;
+        let userKey = null;
+        
+        // Инициализация Telegram Web App
+        tg.ready();
+        tg.expand();
+        
+        // Ждем полной инициализации Telegram Web App
+        tg.onEvent('viewportChanged', function() {
+            initApp();
+        });
+        
+        // Если viewportChanged не сработал, инициализируем через небольшой таймаут
+        setTimeout(initApp, 1000);
+        
+        function initApp() {
+            // Получаем данные пользователя
+            user = tg.initDataUnsafe?.user;
+            
+            if (!user) {
+                // Если данные пользователя недоступны, создаем временного пользователя
+                user = {
+                    id: Math.floor(Math.random() * 1000000),
+                    first_name: "Гость",
+                    last_name: "",
+                    username: "guest"
+                };
+                
+                // Показываем сообщение, что данные пользователя недоступны
+                tg.showPopup({
+                    title: "Информация",
+                    message: "Данные пользователя недоступны. Используется гостевой режим."
+                });
+            }
+            
+            // Генерируем уникальный ключ для пользователя
+            userKey = `user_${user.id}`;
+            
+            // Обновляем информацию о пользователе
+            document.getElementById('user-name').textContent = `${user.first_name} ${user.last_name || ''}`.trim();
+            document.getElementById('user-id').textContent = `ID: ${user.id}`;
+            document.getElementById('user-avatar').textContent = user.first_name[0] || '👤';
+            
+            // Загружаем данные
+            loadData();
+            
+            // Применяем настройки
+            applySettings();
+            
+            // Загружаем первую вкладку
+            showTab('shop');
+            
+            // Добавляем обработчики событий для кнопок категорий
+            setTimeout(() => {
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        filterProducts(this.getAttribute('data-category'));
+                    });
+                });
+            }, 500);
+        }
+
+        // Предустановленные товары по умолчанию
+        const defaultProducts = [
+            {
+                id: 1,
+                name: "Смартфон Premium",
+                price: 29990,
+                description: "Мощный смартфон с отличной камерой и длительным временем работы батареи.",
+                image: "https://via.placeholder.com/300x200/40a7e3/ffffff?text=Смартфон",
+                category: "Электроника"
+            },
+            {
+                id: 2,
+                name: "Беспроводные наушники",
+                price: 4990,
+                description: "Качественные наушники с шумоподавлением и чистым звуком.",
+                image: "https://via.placeholder.com/300x200/2b95d6/ffffff?text=Наушники",
+                category: "Электроника"
+            },
+            {
+                id: 3,
+                name: "Футболка классическая",
+                price: 1990,
+                description: "Удобная хлопковая футболка с современным дизайном.",
+                image: "https://via.placeholder.com/300x200/ff6b6b/ffffff?text=Футболка",
+                category: "Одежда"
+            },
+            {
+                id: 4,
+                name: "Кофеварка автоматическая",
+                price: 12990,
+                description: "Современная кофеварка для приготовления ароматного кофе.",
+                image: "https://via.placeholder.com/300x200/8c7ae6/ffffff?text=Кофеварка",
+                category: "Бытовая техника"
+            },
+            {
+                id: 5,
+                name: "Книга 'Искусство программирования'",
+                price: 3590,
+                description: "Фундаментальный труд Дональда Кнута о компьютерном программировании.",
+                image: "https://via.placeholder.com/300x200/4cd137/ffffff?text=Книга",
+                category: "Книги"
+            },
+            {
+                id: 6,
+                name: "Беспроводная мышь",
+                price: 2490,
+                description: "Эргономичная беспроводная мышь с точным сенсором.",
+                image: "https://via.placeholder.com/300x200/487eb0/ffffff?text=Мышь",
+                category: "Электроника"
+            }
+        ];
+
+        let products = [];
+        let settings = {};
+        let userData = {};
+        let allOrders = [];
+
+        function loadData() {
+            // Загрузка товаров
+            products = JSON.parse(localStorage.getItem('store_products')) || defaultProducts;
+            
+            // Загрузка настроек
+            settings = JSON.parse(localStorage.getItem('store_settings')) || {
+                theme: 'modern',
+                colors: { primary: '#7c3aed', secondary: '#5b21b6' },
+                storeName: 'Мой магазин',
+                contactInfo: '@ваш_username',
+                adminId: null
+            };
+            
+            // Загрузка данных пользователя
+            userData = JSON.parse(localStorage.getItem(userKey)) || {
+                cart: [],
+                orders: []
+            };
+            
+            // Загрузка всех заказов (для админки)
+            allOrders = JSON.parse(localStorage.getItem('store_orders')) || [];
+            
+            // Обновляем счетчики
+            document.getElementById('products-count').textContent = products.length;
+            document.getElementById('orders-count').textContent = allOrders.length;
+        }
+
+        function showTab(tabName) {
+            // Скрыть все вкладки и убрать активный класс со всех кнопок
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Показать выбранную вкладку и активировать соответствующую кнопку
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`button[onclick="showTab('${tabName}')"]`).classList.add('active');
+            
+            // Загрузить контент для конкретной вкладки
+            if (tabName === 'shop') {
+                loadProducts();
+                updateCategories();
+            } else if (tabName === 'cart') {
+                loadCart();
+            } else if (tabName === 'profile') {
+                loadProfile();
+            } else if (tabName === 'admin') {
+                loadAdminProducts();
+                loadAdminOrders();
+            } else if (tabName === 'settings') {
+                // Заполняем поля настроек текущими значениями
+                document.getElementById('store-name').value = settings.storeName;
+                document.getElementById('contact-info').value = settings.contactInfo;
+            }
+        }
+
+        function loadProducts() {
+            const productsList = document.getElementById('products-list');
+            productsList.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsList.innerHTML = `
+                    <div class="empty-state">
+                        <i>🛒</i>
+                        <h3>Товаров пока нет</h3>
+                        <p>Добавьте товары через панель администратора</p>
+                    </div>
+                `;
+                return;
+            }
+
+            products.forEach((product, index) => {
+                const productHTML = `
+                    <div class="product">
+                        <div class="product-image">
+                            ${getProductImageHTML(product)}
+                        </div>
+                        ${product.category ? `<div class="category-tag">${product.category}</div>` : ''}
+                        <h3>${product.name}</h3>
+                        <p>${product.description}</p>
+                        <div class="price">${product.price.toLocaleString()} руб.</div>
+                        <button class="buy-btn" onclick="addToCart(${index})">
+                            🛒 Добавить в корзину
+                        </button>
+                    </div>
+                `;
+                productsList.innerHTML += productHTML;
+            });
+        }
+
+        function getProductImageHTML(product) {
+            if (!product.image) {
+                return '<div class="image-placeholder">🎁<br>Нет фото</div>';
+            }
+            
+            // Проверяем, является ли изображение допустимым URL
+            try {
+                new URL(product.image);
+                return `<img src="${product.image}" alt="${product.name}" onerror="this.parentNode.innerHTML='<div class=\\'image-placeholder\\'>❌<br>Ошибка загрузки</div>'">`;
+            } catch (e) {
+                return '<div class="image-placeholder">🔗<br>Неверный URL</div>';
+            }
+        }
+
+        function updateCategories() {
+            const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+            const filterContainer = document.getElementById('category-filter');
+            const categoriesDatalist = document.getElementById('categories-list');
+            
+            let categoriesHTML = '<button class="category-btn active" data-category="all">Все</button>';
+            let datalistHTML = '';
+            
+            categories.forEach(category => {
+                categoriesHTML += `<button class="category-btn" data-category="${category}">${category}</button>`;
+                datalistHTML += `<option value="${category}">`;
+            });
+            
+            filterContainer.innerHTML = categoriesHTML;
+            categoriesDatalist.innerHTML = datalistHTML;
+            
+            // Добавляем обработчики событий для кнопок категорий
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterProducts(this.getAttribute('data-category'));
+                });
+            });
+        }
+
+        function filterProducts(category) {
+            const productsList = document.getElementById('products-list');
+            productsList.innerHTML = '';
+
+            const filteredProducts = category === 'all' ? products : products.filter(p => p.category === category);
+            
+            if (filteredProducts.length === 0) {
+                productsList.innerHTML = `
+                    <div class="empty-state">
+                        <i>🔍</i>
+                        <h3>Товары не найдены</h3>
+                        <p>Попробуйте выбрать другую категорию</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredProducts.forEach((product, index) => {
+                const originalIndex = products.findIndex(p => p.id === product.id);
+                const productHTML = `
+                    <div class="product">
+                        <div class="product-image">
+                            ${getProductImageHTML(product)}
+                        </div>
+                        ${product.category ? `<div class="category-tag">${product.category}</div>` : ''}
+                        <h3>${product.name}</h3>
+                        <p>${product.description}</p>
+                        <div class="price">${product.price.toLocaleString()} руб.</div>
+                        <button class="
